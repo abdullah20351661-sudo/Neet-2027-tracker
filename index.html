@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#146b55">
+<meta name="description" content="Offline-friendly NEET 2027 study progress tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>NEET 2027 Tracker</title>
+<style>
+:root{--green:#146b55;--green2:#e6f3ee;--ink:#17231f;--muted:#68766f;--line:#e2e9e5;--bg:#f5f8f6;--card:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:22px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
+header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#dceee8;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 92px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom));}
+.tabs button{border:0;background:transparent;color:var(--muted);font-weight:650;font-size:12px;flex:1;max-width:180px;padding:7px 2px;border-radius:12px}
+.tabs button.active{color:var(--green);background:var(--green2)}.tabs span{display:block;font-size:19px;margin-bottom:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:0 0 13px;box-shadow:0 2px 8px #152a2010}
+h2{font-size:19px;margin:2px 0 12px}h3{font-size:15px;margin:15px 0 8px}.muted{color:var(--muted);font-size:13px}.big{font-size:34px;font-weight:800;color:var(--green);line-height:1.15}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.progress{height:9px;border-radius:20px;background:#e9efeb;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:var(--green);border-radius:20px}
+input,select{width:100%;padding:12px;border:1px solid #ccd8d1;border-radius:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+button{font:inherit;cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:700}.secondary{background:var(--green2);color:var(--green);border:0;border-radius:10px;padding:10px 12px;font-weight:650}.danger{color:var(--red);background:#fff0ee;border:0;border-radius:9px;padding:8px 10px}
+.field{display:flex;gap:8px;margin:9px 0}.field input{flex:1}.field button{white-space:nowrap}
+.chiprow{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}.chip{border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 13px;white-space:nowrap;color:var(--ink)}.chip.selected{background:var(--green);border-color:var(--green);color:#fff}
+.chapter{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}.chapter:last-child{border-bottom:0}.chapter input{width:19px;height:19px;accent-color:var(--green);margin:1px 0 0}.chapter.done label{text-decoration:line-through;color:var(--muted)}
+.task,.test{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child,.test:last-child{border:0}.task input{width:19px;height:19px;accent-color:var(--green)}.task.done .taskname{text-decoration:line-through;color:var(--muted)}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:14px}.hidden{display:none!important}.subjectstat{margin:12px 0}.subjectstat .row{font-size:14px}
+.small{font-size:12px}.notice{background:#fff8e6;border:1px solid #f0dfac;padding:12px;border-radius:12px;font-size:12px;color:#69551d}
+</style>
+</head>
+<body>
+<header><h1>NEET 2027 Tracker</h1><p>Your study dashboard · saved on this device</p></header>
+<main>
+<section id="home">
+ <div class="card">
+  <div class="row between"><div><div class="muted">Overall syllabus progress</div><div class="big" id="overallPct">0%</div></div><div style="text-align:right"><b id="doneCount">0 / 0</b><div class="muted">chapters done</div></div></div>
+  <div class="progress"><i id="overallBar" style="width:0%"></i></div>
+  <div class="muted">Complete a chapter after studying it and practising questions.</div>
+ </div>
+ <div class="card"><h2>Subject progress</h2><div id="subjectStats"></div></div>
+ <div class="card"><h2>Today's To-Do</h2><div class="row between"><b id="todayTaskCount">0 / 0 completed</b><button class="secondary" onclick="showTab('todo')">Open list</button></div><div class="progress"><i id="todayBar" style="width:0%"></i></div></div>
+ <div class="card"><h2>Mock tests</h2><div class="big" id="testCount">0</div><div class="muted">test records saved</div></div>
+ <div class="notice">Chapter checklist is based on NCERT chapter structure. Confirm the official NEET 2027 syllabus when released; chapter inclusion may change.</div>
+</section>
+<section id="chapters" class="hidden">
+ <div class="card"><h2>Chapter checklist</h2><div class="chiprow" id="subjectChips"></div><div class="chiprow"><button class="chip selected" data-grade="Class 11">Class 11</button><button class="chip" data-grade="Class 12">Class 12</button></div><div class="row between"><b id="chapterProgress">0 / 0 completed</b><span class="muted" id="chapterPercent">0%</span></div><div class="progress"><i id="chapterBar" style="width:0%"></i></div><div id="chapterList"></div></div>
+</section>
+<section id="todo" class="hidden">
+ <div class="card"><h2>Daily To-Do list</h2><p class="muted">Add your own tasks. Nothing is preloaded.</p>
+ <label class="muted" for="taskDate">Study date</label><input type="date" id="taskDate">
+ <form class="field" id="taskForm"><input id="taskInput" placeholder="e.g. Revise electrostatics" maxlength="120" required><button class="primary">Add</button></form>
+ <div class="row between"><b id="taskProgress">0 / 0 completed</b><span class="muted" id="taskPct">0%</span></div><div class="progress"><i id="taskBar" style="width:0%"></i></div><div id="taskList"></div>
+ </div>
+</section>
+<section id="tests" class="hidden">
+ <div class="card"><h2>Mock test records</h2><form id="testForm">
+ <p class="muted">Record your score out of 720.</p>
+ <input id="testName" placeholder="Test name (e.g. Full syllabus test)" maxlength="80" required style="margin-bottom:8px">
+ <div class="field"><input id="testScore" type="number" min="0" max="720" placeholder="Score / 720" required><input id="testDate" type="date" required></div>
+ <button class="primary" style="width:100%">Save test</button></form><div id="testList" style="margin-top:12px"></div></div>
+</section>
+<section id="settings" class="hidden">
+ <div class="card"><h2>App settings</h2><p class="muted">Your progress is stored in this browser on this phone.</p><button class="secondary" onclick="exportData()">Export backup (JSON)</button><div style="height:8px"></div><label class="secondary" style="display:inline-block;cursor:pointer">Import backup<input id="importFile" type="file" accept="application/json" hidden></label><div style="height:16px"></div><button class="danger" onclick="resetAll()">Reset all progress and tasks</button></div>
+ <div class="notice">If you clear Chrome site data or uninstall/reset the browser, locally saved progress may be lost. Export a backup regularly.</div>
+</section>
+</main>
+<nav class="tabs">
+ <button class="active" data-tab="home"><span>⌂</span>Home</button>
+ <button data-tab="chapters"><span>▤</span>Chapters</button>
+ <button data-tab="todo"><span>☑</span>To-Do</button>
+ <button data-tab="tests"><span>▥</span>Tests</button>
+ <button data-tab="settings"><span>⚙</span>More</button>
+</nav>
+<script src="app.js"></script>
+</body></html>

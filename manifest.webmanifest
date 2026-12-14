@@ -1,0 +1,11 @@
+{
+  "name": "NEET 2027 Tracker",
+  "short_name": "NEET Tracker",
+  "description": "Offline-friendly NEET preparation tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8f6",
+  "theme_color": "#146b55",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
