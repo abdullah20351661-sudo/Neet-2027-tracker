@@ -36,8 +36,32 @@ function renderTasks(){let date=$("taskDate").value,items=tasks.filter(t=>t.date
  $("taskList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{tasks=tasks.filter(t=>t.id!=b.dataset.delete);save("neet_tasks",tasks);renderTasks();renderHome()});
 }
 $("testForm").addEventListener("submit",e=>{e.preventDefault();let score=Number($("testScore").value);if(score<0||score>720)return alert("Enter a score from 0 to 720.");tests.push({id:Date.now(),name:$("testName").value.trim(),score,date:$("testDate").value});save("neet_tests",tests);$("testName").value="";$("testScore").value="";renderTests();renderHome()});
-function renderTests(){$("testList").innerHTML
- // Initialize Firebase correctly
+
+function renderTests() {
+  $("testList").innerHTML = tests.length
+    ? tests.map(t => `
+      <div class="task">
+        <div class="grow">
+          <b>${escapeHtml(t.name)}</b>
+          <div>${t.score} / 720</div>
+          <small>${t.date}</small>
+        </div>
+        <button class="danger" data-delete-test="${t.id}">Delete</button>
+      </div>
+    `).join("")
+    : '<div class="empty">No tests added yet.</div>';
+
+  $("testList").querySelectorAll("[data-delete-test]").forEach(b => {
+    b.onclick = () => {
+      tests = tests.filter(t => t.id != b.dataset.deleteTest);
+      save("neet_tests", tests);
+      renderTests();
+      renderHome();
+    };
+  });
+}
+
+// Firebase configuration
 const neetFirebaseConfig = {
   apiKey: "AIzaSyD195z5U4V9aI5CAxlvXFz8h1swxlVL8S0",
   authDomain: "neet-2027-tracker-5853b.firebaseapp.com",
@@ -45,24 +69,23 @@ const neetFirebaseConfig = {
   storageBucket: "neet-2027-tracker-5853b.firebasestorage.app",
   messagingSenderId: "131740784740",
   appId: "1:131740784740:web:7507653c73ff28d9876771"
-});
- }
-if (!firebase.apps.some(app => app.name === "[DEFAULT]")) {
-  firebase.initializeApp({//neetFirebaseConfig});
-}
-                      
-// Enter your Firebase VAPID public key here
+};
 
+// Initialize Firebase once
+if (typeof firebase !== "undefined" && !firebase.apps.length) {
+  firebase.initializeApp(neetFirebaseConfig);
+}
+
+// Firebase Web Push public key
 const VAPID_KEY = "BMPDQxD_3euvi3WhZ-TBa89908qnzN7osQ4zIsShLvY8YoKXM6tsl0-Uu3GLTS-QkOUDGXts0d9xM_emhR0-kZU";
 
-// Create notification setup button
+// Create notification button
 const notificationButton = document.createElement("button");
 notificationButton.textContent = "Enable Study Reminders";
 notificationButton.className = "primary";
 notificationButton.style.margin = "12px";
 notificationButton.style.padding = "12px";
 notificationButton.style.width = "calc(100% - 24px)";
-
 document.querySelector("main").appendChild(notificationButton);
 
 // Enable notifications
@@ -78,8 +101,13 @@ notificationButton.addEventListener("click", async () => {
       return;
     }
 
-    if (!window.firebase || !firebase.messaging) {
-      alert("Firebase SDK is not loaded.");
+    if (typeof firebase === "undefined" || !firebase.apps.length) {
+      alert("Firebase has not initialized. Please check the Firebase SDK scripts.");
+      return;
+    }
+
+    if (!firebase.messaging) {
+      alert("Firebase Messaging SDK is not loaded.");
       return;
     }
 
@@ -106,7 +134,6 @@ notificationButton.addEventListener("click", async () => {
     }
 
     localStorage.setItem("neet_fcm_token", token);
-
     notificationButton.textContent = "Reminders Enabled ✓";
     alert("Notifications enabled successfully!");
 
