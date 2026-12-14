@@ -46,9 +46,6 @@ renderHome();renderChapters();renderTasks();renderTests();
 // ==================================
 // NEET TRACKER PUSH NOTIFICATIONS
 // ==================================
-
-// Enter your Firebase VAPID public key here
-
 // Initialize Firebase in the main app
 if (!firebase.apps.length) {
   firebase.initializeApp({
@@ -59,7 +56,8 @@ if (!firebase.apps.length) {
     messagingSenderId: "131740784740",
     appId: "1:131740784740:web:7507653c73ff28d9876771"
   });
-}
+// Enter your Firebase VAPID public key here
+
 const VAPID_KEY = "BMPDQxD_3euvi3WhZ-TBa89908qnzN7osQ4zIsShLvY8YoKXM6tsl0-Uu3GLTS-QkOUDGXts0d9xM_emhR0-kZU";
 
 // Create notification setup button
