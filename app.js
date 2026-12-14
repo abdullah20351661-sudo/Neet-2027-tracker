@@ -46,7 +46,7 @@ const neetFirebaseConfig = {
   messagingSenderId: "131740784740",
   appId: "1:131740784740:web:7507653c73ff28d9876771"
 };
-
+ }
 if (!firebase.apps.some(app => app.name === "[DEFAULT]")) {
   firebase.initializeApp(neetFirebaseConfig);
 }
