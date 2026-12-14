@@ -1,5 +1,5 @@
 
-const CACHE = "neet-tracker-v2";
+const CACHE = "neet-tracker-v3";
 
 const FILES = [
   "./",
