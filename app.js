@@ -48,7 +48,7 @@ const neetFirebaseConfig = {
 });
  }
 if (!firebase.apps.some(app => app.name === "[DEFAULT]")) {
-  firebase.initializeApp(neetFirebaseConfig);
+  firebase.initializeApp({//neetFirebaseConfig});
 }
                       
 // Enter your Firebase VAPID public key here
