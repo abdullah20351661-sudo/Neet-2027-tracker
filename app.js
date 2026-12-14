@@ -37,8 +37,7 @@ function renderTasks(){let date=$("taskDate").value,items=tasks.filter(t=>t.date
 }
 $("testForm").addEventListener("submit",e=>{e.preventDefault();let score=Number($("testScore").value);if(score<0||score>720)return alert("Enter a score from 0 to 720.");tests.push({id:Date.now(),name:$("testName").value.trim(),score,date:$("testDate").value});save("neet_tests",tests);$("testName").value="";$("testScore").value="";renderTests();renderHome()});
 function renderTests(){$("testList").innerHTML
- 
-// Initialize Firebase correctly
+ // Initialize Firebase correctly
 const neetFirebaseConfig = {
   apiKey: "AIzaSyD195z5U4V9aI5CAxlvXFz8h1swxlVL8S0",
   authDomain: "neet-2027-tracker-5853b.firebaseapp.com",
