@@ -48,6 +48,18 @@ renderHome();renderChapters();renderTasks();renderTests();
 // ==================================
 
 // Enter your Firebase VAPID public key here
+
+// Initialize Firebase in the main app
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey: "AIzaSyD195z5U4V9aI5CAxlvXFz8h1swxlVL8S0",
+    authDomain: "neet-2027-tracker-5853b.firebaseapp.com",
+    projectId: "neet-2027-tracker-5853b",
+    storageBucket: "neet-2027-tracker-5853b.firebasestorage.app",
+    messagingSenderId: "131740784740",
+    appId: "1:131740784740:web:7507653c73ff28d9876771"
+  });
+}
 const VAPID_KEY = "BMPDQxD_3euvi3WhZ-TBa89908qnzN7osQ4zIsShLvY8YoKXM6tsl0-Uu3GLTS-QkOUDGXts0d9xM_emhR0-kZU";
 
 // Create notification setup button
