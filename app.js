@@ -43,3 +43,72 @@ $("importFile").addEventListener("change",async e=>{let f=e.target.files[0];if(!
 function resetAll(){if(confirm("Delete all chapter progress, tasks and test records on this device?")){completed=[];tasks=[];tests=[];["neet_completed","neet_tasks","neet_tests"].forEach(k=>localStorage.removeItem(k));renderHome();renderChapters();renderTasks();renderTests()}}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 renderHome();renderChapters();renderTasks();renderTests();
+// ==================================
+// NEET TRACKER PUSH NOTIFICATIONS
+// ==================================
+
+// Enter your Firebase VAPID public key here
+const VAPID_KEY = "BMPDQxD_3euvi3WhZ-TBa89908qnzN7osQ4zIsShLvY8YoKXM6tsl0-Uu3GLTS-QkOUDGXts0d9xM_emhR0-kZU";
+
+// Create notification setup button
+const notificationButton = document.createElement("button");
+notificationButton.textContent = "Enable Study Reminders";
+notificationButton.className = "primary";
+notificationButton.style.margin = "12px";
+notificationButton.style.padding = "12px";
+notificationButton.style.width = "calc(100% - 24px)";
+
+document.querySelector("main").appendChild(notificationButton);
+
+// Enable notifications
+notificationButton.addEventListener("click", async () => {
+  try {
+    if (!("Notification" in window)) {
+      alert("Notifications are not supported by this browser.");
+      return;
+    }
+
+    if (!("serviceWorker" in navigator)) {
+      alert("Service workers are not supported.");
+      return;
+    }
+
+    if (!window.firebase || !firebase.messaging) {
+      alert("Firebase SDK is not loaded.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      alert("Please allow notifications in browser settings.");
+      return;
+    }
+
+    const registration = await navigator.serviceWorker.register("./sw.js");
+    await navigator.serviceWorker.ready;
+
+    const messaging = firebase.messaging();
+
+    const token = await messaging.getToken({
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      alert("Unable to register this device.");
+      return;
+    }
+
+    localStorage.setItem("neet_fcm_token", token);
+
+    notificationButton.textContent = "Reminders Enabled ✓";
+    alert("Notifications enabled successfully!");
+
+    console.log("NEET notification token:", token);
+
+  } catch (error) {
+    console.error("Notification setup error:", error);
+    alert("Notification setup failed: " + error.message);
+  }
+});
